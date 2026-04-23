@@ -8,19 +8,19 @@ public class Main {
 
     public static void main(String[] args) {
 
-        // initial rooms
         rooms.add(new Room(101, "Single", 50));
         rooms.add(new Room(102, "Double", 80));
         rooms.add(new Room(103, "Suite", 120));
 
         while (true) {
+
             System.out.println("\n--- HOTEL MENU ---");
-            System.out.println("1. Show available rooms");
+            System.out.println("1. Show rooms");
             System.out.println("2. Book room");
             System.out.println("3. Show reservations");
             System.out.println("4. Cancel reservation");
             System.out.println("5. Update reservation");
-            System.out.println("6. Export to CSV");
+            System.out.println("6. Export CSV");
             System.out.println("7. Exit");
 
             int choice;
@@ -28,7 +28,7 @@ public class Main {
             try {
                 choice = scanner.nextInt();
             } catch (Exception e) {
-                System.out.println("Invalid input! Enter a number.");
+                System.out.println("Invalid input");
                 scanner.nextLine();
                 continue;
             }
@@ -41,146 +41,122 @@ public class Main {
                 case 5 -> updateReservation();
                 case 6 -> FileManager.exportToCSV(reservations);
                 case 7 -> System.exit(0);
-                default -> System.out.println("Invalid choice!");
+                default -> System.out.println("Wrong choice");
             }
         }
     }
 
-    // ---------------- SHOW ROOMS ----------------
     static void showRooms() {
-        System.out.println("\nAvailable rooms:");
-        for (Room room : rooms) {
-            if (room.isAvailable()) {
-                System.out.println("Room " + room.getRoomId() +
-                        " | Type: " + room.getPrice());
+        for (Room r : rooms) {
+            if (r.isAvailable()) {
+                System.out.println(r);
             }
         }
     }
 
-    // ---------------- BOOK ROOM (CREATE) ----------------
     static void bookRoom() {
 
-        System.out.print("Enter name: ");
-        String name = scanner.next();
+        scanner.nextLine();
 
-        System.out.print("Enter email: ");
-        String email = scanner.next();
+        System.out.print("Name: ");
+        String name = scanner.nextLine();
 
-
-
-        if (name.isEmpty()) {
-            System.out.println("Name cannot be empty!");
-            return;
-        }
+        System.out.print("Email: ");
+        String email = scanner.nextLine();
 
         if (!email.contains("@")) {
-            System.out.println("Invalid email!");
+            System.out.println("Bad email");
             return;
         }
 
-        System.out.print("Enter room id: ");
+        System.out.print("Room id: ");
         int id = scanner.nextInt();
 
-        System.out.print("Enter days: ");
+        System.out.print("Days: ");
         int days = scanner.nextInt();
 
-
-
         if (days <= 0) {
-            System.out.println("Days must be > 0");
+            System.out.println("Invalid days");
             return;
         }
 
-        for (Room room : rooms) {
-            if (room.getRoomId() == id && room.isAvailable()) {
+        for (Room r : rooms) {
+            if (r.getRoomId() == id && r.isAvailable()) {
 
-                Customer customer = new Customer(name, email);
-                Reservation res = new Reservation(customer, room, days);
+                Customer c = new Customer(name, email);
+                Reservation res = new Reservation(c, r, days);
 
                 reservations.add(res);
-                room.setAvailable(false);
+                r.setAvailable(false);
 
                 FileManager.save(reservations);
 
-                System.out.println("Booked successfully!");
+                System.out.println("Booked!");
                 return;
             }
         }
 
-        System.out.println("Room not available!");
+        System.out.println("Room not available");
     }
 
-    // ---------------- SHOW RESERVATIONS (READ) ----------------
     static void showReservations() {
-
         if (reservations.isEmpty()) {
-            System.out.println("No reservations!");
+            System.out.println("Empty");
             return;
         }
 
         for (int i = 0; i < reservations.size(); i++) {
-            System.out.println((i + 1) + ". " + reservations.get(i).getInfo());
+            System.out.println((i + 1) + ". " + reservations.get(i));
         }
     }
 
-    // ---------------- CANCEL (DELETE) ----------------
     static void cancelReservation() {
 
         showReservations();
 
         if (reservations.isEmpty()) return;
 
-        System.out.print("Choose reservation number: ");
-        int index = scanner.nextInt() - 1;
+        System.out.print("Index: ");
+        int i = scanner.nextInt() - 1;
 
-        if (index >= 0 && index < reservations.size()) {
+        if (i >= 0 && i < reservations.size()) {
 
-            Reservation res = reservations.remove(index);
-            res.room.setAvailable(true);
+            Reservation r = reservations.remove(i);
+            r.getRoom().setAvailable(true);
 
             FileManager.save(reservations);
 
-            System.out.println("Cancelled successfully!");
+            System.out.println("Cancelled");
         } else {
-            System.out.println("Invalid choice!");
+            System.out.println("Wrong index");
         }
     }
 
-    // ---------------- UPDATE ----------------
     static void updateReservation() {
 
         showReservations();
 
         if (reservations.isEmpty()) return;
 
-        System.out.print("Choose reservation number: ");
-        int index = scanner.nextInt() - 1;
+        System.out.print("Index: ");
+        int i = scanner.nextInt() - 1;
 
-        if (index >= 0 && index < reservations.size()) {
+        if (i >= 0 && i < reservations.size()) {
 
-            System.out.print("Enter new days: ");
-            int newDays = scanner.nextInt();
+            System.out.print("New days: ");
+            int d = scanner.nextInt();
 
-            if (newDays <= 0) {
-                System.out.println("Invalid days!");
+            if (d <= 0) {
+                System.out.println("Invalid");
                 return;
             }
 
-            Reservation old = reservations.get(index);
-
-            Reservation updated = new Reservation(
-                    new Customer(old.customer.getName(), old.customer.getEmail()),
-                    old.room,
-                    newDays
-            );
-
-            reservations.set(index, updated);
-
+            reservations.get(i).setDays(d);
             FileManager.save(reservations);
 
-            System.out.println("Updated successfully!");
+            System.out.println("Updated");
         } else {
-            System.out.println("Invalid choice!");
+            System.out.println("Wrong index");
         }
     }
 }

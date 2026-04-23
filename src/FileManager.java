@@ -4,15 +4,17 @@ import java.util.*;
 public class FileManager {
 
     public static void save(ArrayList<Reservation> list) {
-        try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream("data.dat"))) {
+        try (ObjectOutputStream out =
+                     new ObjectOutputStream(new FileOutputStream("data.dat"))) {
             out.writeObject(list);
         } catch (Exception e) {
-            System.out.println("Error saving!");
+            System.out.println("Save error");
         }
     }
 
     public static ArrayList<Reservation> load() {
-        try (ObjectInputStream in = new ObjectInputStream(new FileInputStream("data.dat"))) {
+        try (ObjectInputStream in =
+                     new ObjectInputStream(new FileInputStream("data.dat"))) {
             return (ArrayList<Reservation>) in.readObject();
         } catch (Exception e) {
             return new ArrayList<>();
@@ -20,13 +22,13 @@ public class FileManager {
     }
 
     public static void exportToCSV(ArrayList<Reservation> list) {
-        try (PrintWriter writer = new PrintWriter("export.csv")) {
+        try (PrintWriter w = new PrintWriter("export.csv")) {
             for (Reservation r : list) {
-                writer.println(r.getInfo());
+                w.println(r);
             }
-            System.out.println("Exported to CSV!");
+            System.out.println("Exported");
         } catch (Exception e) {
-            System.out.println("Export error!");
+            System.out.println("CSV error");
         }
     }
 }

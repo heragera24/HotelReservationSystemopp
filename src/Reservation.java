@@ -1,8 +1,8 @@
 import java.io.Serializable;
-
 public class Reservation implements Serializable {
-    public Customer customer;
-    public Room room;
+
+    private Customer customer;
+    private Room room;
     private int days;
 
     public Reservation(Customer customer, Room room, int days) {
@@ -11,20 +11,31 @@ public class Reservation implements Serializable {
         this.days = days;
     }
 
-    public double calculateTotal() {
+    public double total() {
         return room.getPrice() * days;
-
     }
 
-    public String getInfo() {
-        return "Name: " + customer.getName() +
-                " | Room: " + room.getRoomId() +
-                " | Days: " + days +
-                " | Total: " + calculateTotal();
+    public void setDays(int days) {
+        this.days = days;
+    }
+
+    public int getDays() {
+        return days;
+    }
+
+    public Customer getCustomer() {
+        return customer;
+    }
+
+    public Room getRoom() {
+        return room;
     }
 
     @Override
     public String toString() {
-        return getInfo();
+        return customer.getName() +
+                " | Room " + room.getRoomId() +
+                " | Days " + days +
+                " | Total " + total();
     }
 }
